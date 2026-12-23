@@ -1,0 +1,2624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DocuMind AI</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f5f6fa;
+    color: #20243a;
+}
+
+.layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 245px;
+    background: #191d35;
+    color: white;
+    padding: 28px 20px;
+}
+
+.logo {
+    font-size: 27px;
+    font-weight: 750;
+    letter-spacing: -0.8px;
+    margin-bottom: 50px;
+    padding-left: 4px;
+}
+
+.logo span {
+    color: #8290ff;
+}
+
+.topbar h1 {
+    font-size: 27px;
+}
+
+.topbar p {
+    color: #85899c;
+    margin-top: 7px;
+}
+
+.card {
+    background: #ffffff;
+    padding: 28px;
+    border-radius: 16px;
+    margin-bottom: 25px;
+    border: 1px solid #edf0f7;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.045);
+    transition: box-shadow 0.25s ease;
+}
+
+.card h2 {
+    margin-bottom: 14px;
+    font-size: 20px;
+    font-weight: 650;
+    color: #191d35;
+}
+#recentDocuments {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+#recentDocuments .document {
+    background: #f8f9fd;
+    padding: 16px 18px;
+    border: 1px solid #edf0f7;
+    border-radius: 10px;
+    transition: all 0.25s ease;
+}
+
+#recentDocuments .document:hover {
+    background: #eef1ff;
+    border-color: #cbd2ff;
+    transform: translateX(4px);
+}
+
+#recentDocuments .document span {
+    color: #343a50;
+    font-size: 14px;
+    font-weight: 500;
+}
+.recent-document {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 17px 20px;
+    background: #f8f9fd;
+    border: 1px solid #edf0f7;
+    border-radius: 12px;
+    transition: all 0.25s ease;
+}
+
+.recent-document-name {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    flex: 1;
+}
+
+.recent-pdf-icon {
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+.recent-filename {
+    overflow-wrap: anywhere;
+    color: #343a50;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.recent-upload-date {
+    color: #85899c;
+    font-size: 12px;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.upload-area {
+    border: 2px dashed #aeb8ed;
+    background: linear-gradient(145deg, #f8f9ff, #f1f3ff);
+    padding: 40px 20px;
+    text-align: center;
+    border-radius: 16px;
+    transition: all 0.25s ease;
+}
+
+.upload-area:hover {
+    border-color: #5969df;
+    background: #eef1ff;
+}
+
+.upload-area p {
+    margin-bottom: 14px;
+    color: #777f95;
+    font-size: 14px;
+    line-height: 1.6;
+}
+.upload-hint {
+    font-size: 12px !important;
+    color: #8a91a5 !important;
+    margin-top: 8px;
+}
+.choose-file-btn {
+    display: inline-block;
+    padding: 12px 24px;
+    background: #ffffff;
+    color: #5969df;
+    border: 1px solid #5969df;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.choose-file-btn:hover {
+    background: #5969df;
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(89, 105, 223, 0.2);
+}
+.upload-area button {
+    background: linear-gradient(135deg, #5969df, #4352c4);
+    color: white;
+    border: none;
+    padding: 13px 28px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(89, 105, 223, 0.2);
+    transition: all 0.25s ease;
+}
+
+.upload-area button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(89, 105, 223, 0.3);
+}
+#selectedFileName {
+    margin-top: 12px;
+    font-size: 13px;
+    color: #777f95;
+}
+#selectedFileName {
+    white-space: pre-line;
+    text-align: left;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+button {
+    background: #5969df;
+    color: white;
+    border: none;
+    padding: 12px 22px;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    box-shadow: 0 3px 8px rgba(89, 105, 223, 0.18);
+}
+
+button:hover {
+    background: #4352c4;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 12px rgba(89, 105, 223, 0.25);
+}
+
+.delete-btn {
+    background: #e64e5b;
+}
+
+
+#documents,
+#assistant{
+    display:none;
+}
+.status {
+    margin-top: 12px;
+    color: #5969df;
+}
+.stats-container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin-bottom: 25px;
+}
+
+.stat-card {
+    background: linear-gradient(145deg, #ffffff, #f8f9ff);
+    padding: 28px;
+    min-height: 135px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    border-radius: 16px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    border: 1px solid #e8ebfa;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.09);
+}
+
+.stat-card h2 {
+    color: #5969df;
+    font-size: 29px;
+    margin-bottom: 10px;
+    font-weight: 700;
+}
+
+.stat-card p {
+    color: #85899c;
+    font-size: 14px;
+    margin: 0;
+}
+
+.logo {
+    font-size: 27px;
+    font-weight: 750;
+    letter-spacing: -0.8px;
+    margin-bottom: 50px;
+    padding-left: 4px;
+}
+
+.logo span {
+    color: #8290ff;
+}
+.nav-item {
+    padding: 15px 16px;
+    margin-bottom: 10px;
+    border-radius: 10px;
+    color: #c6c9dc;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.nav-item:hover {
+    background: #292f50;
+    color: #ffffff;
+    transform: translateX(3px);
+}
+
+.nav-item.active {
+    background: #343b65;
+    color: white;
+    font-weight: 600;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.main {
+    flex: 1;
+    width: 0;
+    min-width: 0;
+    padding: 35px;
+    box-sizing: border-box;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 35px;
+    gap: 15px;
+}
+
+.topbar h1 {
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -0.6px;
+    color: #191d35;
+}
+
+.description {
+    color: #777f95;
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 22px;
+    letter-spacing: 0.1px;
+}
+
+input {
+    padding: 13px 15px;
+    border: 1px solid #dfe3ef;
+    border-radius: 9px;
+    width: 100%;
+    margin: 10px 0;
+    font-size: 14px;
+    color: #343a50;
+    outline: none;
+    transition: all 0.25s ease;
+    box-sizing: border-box;
+}
+
+input:focus {
+    border-color: #5969df;
+    box-shadow: 0 0 0 3px rgba(89, 105, 223, 0.12);
+}
+
+.document {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 18px;
+    border: 1px solid #edf0f7;
+    border-radius: 12px;
+    margin-bottom: 10px;
+    background: #ffffff;
+    transition: background 0.25s ease;
+}
+
+.document:hover {
+    background: #f8f9fd;
+}
+#documentSearch {
+    width: 100%;
+    padding: 13px 16px;
+    margin: 15px 0;
+    border: 1px solid #dfe3ef;
+    border-radius: 10px;
+    font-size: 14px;
+    box-sizing: border-box;
+    outline: none;
+    transition: all 0.25s ease;
+}
+
+#documentSearch:focus {
+    border-color: #5969df;
+    box-shadow: 0 0 0 3px rgba(89, 105, 223, 0.12);
+}
+#documentSort {
+    padding: 12px 15px;
+    border: 1px solid #dfe3ef;
+    border-radius: 9px;
+    font-size: 14px;
+    color: #343a50;
+    background: #ffffff;
+    cursor: pointer;
+    outline: none;
+    box-sizing: border-box;
+}
+
+#documentSort:focus {
+    border-color: #5969df;
+    box-shadow: 0 0 0 3px rgba(89, 105, 223, 0.12);
+}
+
+.document-name {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    color: #343a50;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.document button {
+    min-width: 90px;
+    flex-shrink: 0;
+    padding: 10px 14px;
+    border-radius: 8px;
+}
+.delete-btn {
+    background: #e64e5b;
+}
+
+#answer {
+    margin-top: 18px;
+    padding: 18px;
+    background: #f5f6fc;
+    border-radius: 10px;
+    min-height: 65px;
+    white-space: pre-wrap;
+    line-height: 1.7;
+}
+#documents,
+#assistant{
+    display:none;
+}
+.status {
+    margin-top: 16px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    background: #f4f5ff;
+    color: #4352c4;
+    font-size: 13px;
+    line-height: 1.8;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+.progress-container {
+    width: 75%;
+    max-width: 550px;
+    margin: 15px auto;
+    background: #d1d5e0;
+    border: 1px solid #c4cad8;
+    border-radius: 10px;
+    height: 12px;
+    overflow: hidden;
+}
+
+.card {
+    animation: sectionFade 0.3s ease;
+}
+
+@keyframes sectionFade {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+/* Mobile Responsive Layout */
+@media (max-width: 700px) {
+
+    .layout {
+        flex-direction: column;
+        min-height: 100vh;
+    }
+    /* Compact mobile navigation */
+    .sidebar {
+      width: 100%;
+      min-width: 0;
+      padding: 10px 12px;
+      box-sizing: border-box;
+      overflow: visible;
+    }
+
+    .logo {
+      font-size: 20px;
+      margin-bottom: 8px;
+    }
+
+    .nav-item {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      width: calc(33.33% - 5px);
+      min-height: 36px;
+      padding: 6px 3px;
+      margin: 0 0 3px;
+      font-size: 11px;
+      text-align: center;
+      overflow-wrap: anywhere;
+      vertical-align: top;
+    }
+
+    .chat-history-section {
+      margin-top: 5px;
+      padding: 0;
+    }
+
+    .chat-history-toggle {
+      margin: 4px 0;
+      font-size: 14px;
+    }
+    #chatHistoryList {
+        max-height: 220px;
+        overflow-y: auto;
+    }
+
+    /* Main content */
+    .main {
+        width: 100%;
+        min-width: 0;
+        padding: 16px 12px;
+        box-sizing: border-box;
+    }
+
+    .topbar {
+        margin-bottom: 20px;
+    }
+
+    .topbar h1 {
+        font-size: 21px;
+    }
+
+    .card {
+        padding: 16px;
+        margin-bottom: 16px;
+    }
+
+    /* Dashboard */
+    .stats-container {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    /* Documents */
+    .document {
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .document .document-name {
+       flex: 1 1 100%;
+       min-width: 0;
+       overflow-wrap: break-word;
+       word-break: normal;
+    }
+
+    .document button {
+      min-width: 0;
+      flex: 1 1 40%;
+    }
+    #documents button[onclick="loadDocuments()"] {
+    display: block;
+    width: 100%;
+    margin-bottom: 15px;
+}
+
+    #documents label[for="documentSort"] {
+      display: inline-block;
+      white-space: nowrap;
+      margin-right: 8px;
+    }
+
+    #documentSort {
+      display: inline-block;
+      width: auto;
+      max-width: 65%;
+      padding: 8px;
+      vertical-align: middle;
+    }
+
+    #documentSearch {
+      display: block;
+      width: 100%;
+      box-sizing: border-box;
+      margin-top: 15px;
+    }
+    /* AI Assistant */
+    #assistant {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        padding: 15px;
+        box-sizing: border-box;
+    }
+
+    .assistant-controls {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+    }
+
+    .pdf-selector {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 5px;
+    }
+
+    .pdf-selector select,
+    #pdfSelect {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    #assistant .chat-messages {
+        width: 100%;
+        height: 55vh;
+        min-height: 260px;
+        max-height: 420px;
+        padding: 12px;
+        box-sizing: border-box;
+    }
+
+    #assistant .user-message,
+    #assistant .bot-message {
+        max-width: 100%;
+        width: fit-content;
+        box-sizing: border-box;
+        overflow-wrap: anywhere;
+    }
+
+    #assistant .chat-input-area {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+    }
+
+    #assistant .chat-input-area input,
+    #assistant .chat-input-area button {
+        width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+    }
+
+    /* Upload */
+    .upload-area {
+        padding: 22px 12px;
+    }
+
+    .progress-container {
+        width: 100%;
+    }
+
+    /* Modals */
+    #summaryModal .modal-content {
+        width: 100%;
+        max-height: 85vh;
+        padding: 18px;
+    }
+
+    .delete-modal-content {
+        padding: 20px;
+    }
+}
+#pdfSelect {
+    padding: 13px 15px;
+    border: 1px solid #dfe3ef;
+    border-radius: 9px;
+    width: 280px;
+    max-width: 100%;
+    font-size: 14px;
+    color: #343a50;
+    background: #ffffff;
+    outline: none;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    box-sizing: border-box;
+}
+
+#pdfSelect:focus {
+    border-color: #5969df;
+    box-shadow: 0 0 0 3px rgba(89, 105, 223, 0.12);
+}
+
+#chatHistoryList {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    max-height: 300px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    box-sizing: border-box;
+    padding: 10px;
+    margin-top: 8px;
+    background: #191d35;
+    border-radius: 10px;
+    z-index: 1000;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+}
+.chat-history-item {
+    width: 100%;
+    box-sizing: border-box;
+}
+.delete-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+
+    justify-content: center;
+    align-items: center;
+}
+
+.delete-modal-content {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    width: 500px;
+    max-width: 90%;
+    box-sizing: border-box;
+    text-align: center;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+}
+#deleteMessage {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    line-height: 1.5;
+}
+#deleteModal .delete-modal-content button:first-of-type {
+    background: #dc3545;
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+#deleteModal .delete-modal-content button:first-of-type:hover {
+    background: #b02a37;
+}
+.details-card {
+    max-width: 450px;
+}
+
+.pdf-icon {
+    font-size: 45px;
+    margin-bottom: 10px;
+}
+
+.detail-filename {
+    color: #555;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+    margin-bottom: 20px;
+}
+
+.detail-info {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 20px 0;
+    text-align: left;
+}
+
+.detail-item {
+    background: #f3f5f9;
+    padding: 15px;
+    border-radius: 8px;
+}
+
+.detail-item span {
+    display: block;
+    color: #777;
+    font-size: 12px;
+    margin-bottom: 5px;
+}
+
+.detail-item strong {
+    color: #172554;
+    font-size: 15px;
+    overflow-wrap: anywhere;
+}
+/* Chat messages area */
+.chat-messages {
+    height: 420px;
+    overflow-y: auto;
+    padding: 22px;
+    margin: 20px 0;
+    background: #f8f9fd;
+    border: 1px solid #edf0f7;
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    width: 100%;
+    box-sizing: border-box;
+    scroll-behavior: smooth;
+}
+.chat-messages::-webkit-scrollbar {
+    width: 7px;
+}
+
+.chat-messages::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.chat-messages::-webkit-scrollbar-thumb {
+    background: #cbd2e8;
+    border-radius: 10px;
+}
+
+.chat-messages::-webkit-scrollbar-thumb:hover {
+    background: #929fc9;
+}
+
+.user-message {
+    align-self: flex-end;
+    background: linear-gradient(135deg, #5969df, #4352c4);
+    color: white;
+    padding: 14px 18px;
+    border-radius: 18px 18px 4px 18px;
+    max-width: 80%;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    box-shadow: 0 3px 10px rgba(89, 105, 223, 0.15);
+}
+
+.bot-message {
+    align-self: flex-start;
+    background: #ffffff;
+    color: #343a50;
+    padding: 18px 22px;
+    border: 1px solid #edf0f7;
+    border-radius: 18px 18px 18px 4px;
+    max-width: 80%;
+    width: fit-content;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+/* Chat input area */
+.chat-input-area {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.chat-input-area input {
+    flex: 1;
+    min-width: 180px;
+    padding: 13px 15px;
+    border: 1px solid #dfe3ef;
+    border-radius: 9px;
+    font-size: 14px;
+    box-sizing: border-box;
+}
+
+.chat-input-area input:focus {
+    border-color: #5969df;
+    box-shadow: 0 0 0 3px rgba(89, 105, 223, 0.12);
+    outline: none;
+}
+
+.chat-input-area button {
+    padding: 12px 20px;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.answer-sources {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid #334155;
+}
+
+.answer-sources h4 {
+    margin: 0 0 10px;
+    color: #93c5fd;
+    font-size: 14px;
+}
+
+.source-link {
+    display: block;
+    margin: 6px 0;
+    color: #60a5fa;
+    font-size: 13px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.source-link:hover {
+    color: #bfdbfe;
+    text-decoration: underline;
+}
+.follow-up-questions {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid #334155;
+}
+
+.follow-up-questions h4 {
+    margin: 0 0 10px;
+    color: #a5b4fc;
+    font-size: 14px;
+}
+
+.follow-up-button {
+    display: block;
+    width: 100%;
+    margin: 7px 0;
+    padding: 10px 12px;
+    background: #1e293b;
+    border: 1px solid #475569;
+    border-radius: 8px;
+    color: #e2e8f0;
+    text-align: left;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.follow-up-button:hover {
+    background: #334155;
+    border-color: #818cf8;
+}
+.chat-history-section {
+    position: relative;
+    z-index: 100;
+    margin-top: 30px;
+    padding: 0 12px;
+}
+
+.chat-history-section h3 {
+    color: #94a3b8;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 15px;
+}
+.chat-history-toggle {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    user-select: none;
+}
+
+.chat-history-toggle:hover {
+    color: #ffffff;
+}
+
+.empty-history {
+    color: #64748b;
+    font-size: 12px;
+    padding: 8px 0;
+}
+
+.chat-history-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px;
+    margin-bottom: 6px;
+    border-radius: 8px;
+    color: #cbd5e1;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.chat-history-item:hover {
+    background: #1e293b;
+}
+
+.chat-history-item.active {
+    background: #334155;
+    color: #ffffff;
+}
+
+.chat-history-title {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    flex: 1;
+}
+
+.delete-chat-btn {
+    background: transparent;
+    border: none;
+    color: #94a3b8;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+.delete-chat-btn:hover {
+    color: #f87171;
+}
+/* PDF Summary Modal */
+#summaryModal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.75);
+
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+#summaryModal .modal-content {
+    background: #ffffff;
+    color: #1e293b;
+    width: 90%;
+    max-width: 750px;
+    max-height: 80vh;
+    padding: 25px;
+    border-radius: 12px;
+    position: relative;
+    overflow-y: auto;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+}
+
+#summaryModal h2 {
+    margin-top: 0;
+    margin-bottom: 20px;
+}
+
+#summaryContent {
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+    font-size: 15px;
+    color: #334155;
+    margin-top: 20px;
+}
+
+#summaryContent h1 {
+    font-size: 25px;
+    color: #0f172a;
+    margin: 24px 0 14px;
+    border-bottom: 2px solid #e2e8f0;
+    padding-bottom: 10px;
+}
+
+#summaryContent h2 {
+    font-size: 20px;
+    color: #1e293b;
+    margin: 22px 0 10px;
+}
+
+#summaryContent h3 {
+    font-size: 17px;
+    color: #334155;
+    margin: 18px 0 8px;
+}
+
+#summaryContent p {
+    margin: 10px 0;
+}
+
+#summaryContent ul,
+#summaryContent ol {
+    padding-left: 25px;
+    margin: 10px 0 18px;
+}
+
+#summaryContent li {
+    margin-bottom: 8px;
+    padding-left: 4px;
+}
+
+#summaryContent strong {
+    color: #0f172a;
+    font-weight: 700;
+}
+
+#summaryContent blockquote {
+    border-left: 4px solid #6366f1;
+    padding: 10px 15px;
+    margin: 15px 0;
+    background: #f1f5f9;
+    border-radius: 5px;
+    color: #475569;
+}
+
+#summaryModal .close {
+    position: absolute;
+    right: 20px;
+    top: 12px;
+    font-size: 28px;
+    cursor: pointer;
+    color: #64748b;
+}
+
+#summaryModal .close:hover {
+    color: #ef4444;
+}
+.summary-options {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.summary-options label {
+    font-weight: 600;
+    color: #334155;
+}
+
+.summary-options select {
+    padding: 9px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    background: #f8fafc;
+    color: #1e293b;
+    font-size: 14px;
+    cursor: pointer;
+}
+.delete-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+
+    justify-content: center;
+    align-items: center;
+}
+
+.delete-modal-content {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    width: 500px;
+    max-width: 90%;
+    box-sizing: border-box;
+    text-align: center;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+}
+#deleteMessage {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    line-height: 1.5;
+}
+#deleteModal .delete-modal-content button:first-of-type {
+    background: #dc3545;
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+#deleteModal .delete-modal-content button:first-of-type:hover {
+    background: #b02a37;
+}
+.details-card {
+    max-width: 450px;
+}
+
+.pdf-icon {
+    font-size: 45px;
+    margin-bottom: 10px;
+}
+
+.detail-filename {
+    color: #555;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+    margin-bottom: 20px;
+}
+
+.detail-info {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 20px 0;
+    text-align: left;
+}
+
+.detail-item {
+    background: #f3f5f9;
+    padding: 15px;
+    border-radius: 8px;
+}
+
+.detail-item span {
+    display: block;
+    color: #777;
+    font-size: 12px;
+    margin-bottom: 5px;
+}
+
+.detail-item strong {
+    color: #172554;
+    font-size: 15px;
+    overflow-wrap: anywhere;
+}
+
+.delete-chat-btn {
+    background: transparent;
+    border: none;
+    color: #94a3b8;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+.delete-chat-btn:hover {
+    color: #f87171;
+}
+/* PDF Summary Modal */
+#summaryModal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.75);
+
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+#summaryModal .modal-content {
+    background: #ffffff;
+    color: #1e293b;
+    width: 90%;
+    max-width: 750px;
+    max-height: 80vh;
+    padding: 25px;
+    border-radius: 12px;
+    position: relative;
+    overflow-y: auto;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+}
+
+#summaryModal h2 {
+    margin-top: 0;
+    margin-bottom: 20px;
+}
+
+#summaryContent {
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+    font-size: 15px;
+    color: #334155;
+    margin-top: 20px;
+}
+
+#summaryContent h1 {
+    font-size: 25px;
+    color: #0f172a;
+    margin: 24px 0 14px;
+    border-bottom: 2px solid #e2e8f0;
+    padding-bottom: 10px;
+}
+
+#summaryContent h2 {
+    font-size: 20px;
+    color: #1e293b;
+    margin: 22px 0 10px;
+}
+
+#summaryContent h3 {
+    font-size: 17px;
+    color: #334155;
+    margin: 18px 0 8px;
+}
+
+#summaryContent p {
+    margin: 10px 0;
+}
+
+#summaryContent ul,
+#summaryContent ol {
+    padding-left: 25px;
+    margin: 10px 0 18px;
+}
+
+#summaryContent li {
+    margin-bottom: 8px;
+    padding-left: 4px;
+}
+
+#summaryContent strong {
+    color: #0f172a;
+    font-weight: 700;
+}
+
+#summaryContent blockquote {
+    border-left: 4px solid #6366f1;
+    padding: 10px 15px;
+    margin: 15px 0;
+    background: #f1f5f9;
+    border-radius: 5px;
+    color: #475569;
+}
+
+#summaryModal .close {
+    position: absolute;
+    right: 20px;
+    top: 12px;
+    font-size: 28px;
+    cursor: pointer;
+    color: #64748b;
+}
+
+#summaryModal .close:hover {
+    color: #ef4444;
+}
+.summary-options {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.summary-options label {
+    font-weight: 600;
+    color: #334155;
+}
+
+.summary-options select {
+    padding: 9px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    background: #f8fafc;
+    color: #1e293b;
+    font-size: 14px;
+    cursor: pointer;
+}
+/* AI Assistant controls */
+.assistant-controls {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin: 20px 0;
+}
+
+.pdf-selector {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.pdf-selector label {
+    font-weight: 600;
+    color: #334155;
+    white-space: nowrap;
+}
+
+.pdf-selector select {
+    width: 280px;
+    max-width: 100%;
+}
+</style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+    <div class="logo">Docu<span>Mind.</span></div>
+
+    <div class="nav-item active" onclick="showSection('dashboard', this)">
+        Dashboard
+    </div>
+
+    <div class="nav-item" onclick="showSection('documents', this)">
+        My Documents
+    </div>
+
+    <div class="nav-item" onclick="showSection('assistant', this)">
+        AI Assistant
+    </div>
+
+    <div class="chat-history-section">
+     <h3 class="chat-history-toggle" onclick="toggleChatHistory()">
+        💬 Chat History <span id="chatHistoryArrow">▸</span>
+     </h3>
+     <div id="chatHistoryList" style="display: none;">
+        <p class="empty-history">No saved conversations yet.</p>
+     </div>
+    </div>
+    </aside>
+    <main class="main">
+
+        <div class="topbar">
+          <div>
+           <h1 id="pageTitle">Welcome to DocuMind 👋</h1>
+           <p id="pageSubtitle">Your intelligent PDF workspace</p>
+          </div>
+        </div>
+        <div id="dashboardSection">
+          <div class="stats-container">
+
+            <div class="card stat-card">
+              <h2 id="totalDocuments">0</h2>
+              <p>Total PDFs Uploaded</p>
+            </div>
+
+            <div class="card stat-card">
+              <h2>AI Powered ✨</h2>
+              <p>Ask questions and get intelligent answers</p>
+            </div>
+
+            <div class="card stat-card">
+              <h2>Instant Search 🔍</h2>
+              <p>Find information across your PDF documents</p>
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <section class="card" id="uploadSection">
+            <h2>Upload Documents</h2>
+            <p class="description">
+                Upload your PDF files and let AI understand them.
+            </p>
+
+            <div class="upload-area">
+                <h3>📄 Upload your PDF files</h3>
+                <p>Select one or more PDF documents.</p>
+
+                <input type="file" id="pdfFile" accept=".pdf" multiple hidden>
+
+                <label for="pdfFile" class="choose-file-btn">
+                 📁 Choose PDF Files
+                </label>
+
+                <p id="selectedFileName">No files selected</p>
+                <p class="upload-hint">
+                 💡 Tip: Hold Ctrl (Windows) or Command (Mac) to select multiple PDFs.
+                </p>
+
+                <button onclick="uploadPDF()">Upload Documents</button>
+                <div id="uploadProgress" style="display:none; margin-top:15px;">
+
+                  <p id="uploadStatus">Uploading documents... 0%</p>
+
+                    <div class="progress-container">
+                        <div id="progressBar"
+                          style="width:0%; background:linear-gradient(90deg, #5969df, #8b5cf6); height:100%; border-radius:10px; transition:width 0.3s ease;">
+                        </div>
+                     </div>
+
+                    </div>
+
+                    <div id="message" class="status"></div>
+            </div>
+        </section>
+
+        <section class="card" id="documents">
+            <h2>My Documents</h2>
+            <p class="description">
+                Manage your indexed PDF documents.
+            </p>
+
+            <button onclick="loadDocuments()">Refresh Documents</button>
+            <label for="documentSort">Sort documents:</label>
+
+            <select id="documentSort" onchange="sortDocuments()">
+                <option value="az">A - Z</option>
+                <option value="za">Z - A</option>
+                <option value="newest">Newest First</option>
+                <option value="oldest">Oldest First</option>
+            </select>
+            <input
+                type="text"
+                id="documentSearch"
+                placeholder="🔍 Search documents..."
+                oninput="filterDocuments()"
+            >
+            <div id="documentList"></div>
+            <div id="pagination" style="margin-top: 15px; text-align: center;">
+
+                 <button onclick="previousPage()" id="prevBtn">
+                     Previous
+                </button>
+
+                <span id="pageInfo">Page 1</span>
+
+                <button onclick="nextPage()" id="nextBtn">
+                     Next
+                </button>
+
+            </div>
+            
+        </section>
+
+        <section class="card" id="assistant">
+
+          <h2>AI Assistant ✨</h2>
+
+          <p class="description">
+            Ask anything about your uploaded PDFs.
+          </p>
+
+          <div class="assistant-controls">
+
+            <button onclick="clearChat()">＋ New Chat</button>
+
+            <div class="pdf-selector">
+              <label for="pdfSelect">Choose PDF:</label>
+
+              <select id="pdfSelect">
+                <option value="">All Documents</option>
+              </select>
+            </div>
+
+          </div>
+
+          <div id="chatMessages" class="chat-messages">
+            <div class="bot-message">
+              Hello! I'm DocuMind. Ask me anything about your documents.
+            </div>
+          </div>
+
+          <div class="chat-input-area">
+
+            <input
+              type="text"
+              id="question"
+              placeholder="Ask a question about your documents..."
+              onkeydown="if(event.key === 'Enter') askQuestion()"
+            >
+
+            <button onclick="askQuestion()">Send</button>
+
+            <button onclick="clearChat()">Clear Chat</button>
+
+          </div>
+
+        </section>
+    </main>
+</div>
+
+<script>
+
+const API = "http://127.0.0.1:8000";
+let currentConversationId = null;
+let currentPage =1;
+const documentsPerPage =5;
+function showSection(sectionId, clickedItem) {
+
+    const sections = [
+        "dashboardSection",
+        "uploadSection",
+        "documents",
+        "assistant"
+    ];
+
+    sections.forEach(id => {
+        document.getElementById(id).style.display = "none";
+    });
+
+    const pageTitle = document.getElementById("pageTitle");
+    const pageSubtitle = document.getElementById("pageSubtitle");
+
+    if (sectionId === "dashboard") {
+
+        document.getElementById("dashboardSection").style.display = "block";
+        document.getElementById("uploadSection").style.display = "block";
+
+        pageTitle.textContent = "Welcome to DocuMind 👋";
+        pageSubtitle.textContent = "Your intelligent PDF workspace";
+
+    } else if (sectionId === "documents") {
+
+        document.getElementById("documents").style.display = "block";
+
+        pageTitle.textContent = "My Documents 📁";
+        pageSubtitle.textContent = "Manage and organize your PDF files";
+
+    } else if (sectionId === "assistant") {
+
+        document.getElementById("assistant").style.display = "block";
+
+        pageTitle.textContent = "AI Assistant ✨";
+        pageSubtitle.textContent = "Ask questions and get answers from your PDFs";
+
+    }
+
+    document.querySelectorAll(".nav-item").forEach(item => {
+        item.classList.remove("active");
+    });
+
+    clickedItem.classList.add("active");
+}
+function toggleChatHistory() {
+    const list = document.getElementById("chatHistoryList");
+    const arrow = document.getElementById("chatHistoryArrow");
+
+    if (list.style.display === "none") {
+        list.style.display = "block";
+        arrow.textContent = "▾";
+    } else {
+        list.style.display = "none";
+        arrow.textContent = "▸";
+    }
+}
+async function uploadPDF() {
+
+    const files = document.getElementById("pdfFile").files;
+    const message = document.getElementById("message");
+    const progress = document.getElementById("uploadProgress");
+    const progressBar = document.getElementById("progressBar");
+    const uploadStatus = document.getElementById("uploadStatus");
+
+    if (!files.length) {
+        alert("Please select a PDF.");
+        return;
+    }
+
+    const formData = new FormData();
+
+    for (const file of files) {
+        formData.append("files", file);
+    }
+
+    progress.style.display = "block";
+    progressBar.style.width = "0%";
+    uploadStatus.textContent = "Uploading documents...";
+    message.textContent = "";
+
+    try {
+        progressBar.style.width = "40%";
+        uploadStatus.textContent = "Uploading documents... 40%";
+        const response = await fetch(`${API}/upload`, {
+            method: "POST",
+            body: formData
+        });
+
+        progressBar.style.width = "80%";
+        uploadStatus.textContent = "Processing upload results...80%";
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.detail || "Upload failed");
+        }
+
+        const messages = result.results.map(item => {
+            if (item.status === "success") {
+                return "✅ " + item.filename + " uploaded successfully.";
+            } else {
+                return "❌ " + item.filename + ": " + item.message;
+            }
+        });
+
+        message.textContent = messages.join("\n");
+
+        progressBar.style.width = "100%";
+        uploadStatus.textContent = "Upload completed!100%";
+
+        document.getElementById("pdfFile").value = "";
+        
+        loadDocuments();
+        loadRecentDocuments();
+
+    } catch (error) {
+        uploadStatus.textContent = "Upload failed!";
+        message.textContent = "Error: " + error.message;
+        progressBar.style.width = "100%";
+
+    }
+}
+async function loadDocuments() {
+
+    const list = document.getElementById("documentList");
+    list.textContent = "Loading documents...";
+
+    try {
+        const response = await fetch(`${API}/documents`);
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error("Could not load documents");
+        }
+
+        list.innerHTML = "";
+
+        document.getElementById("totalDocuments").textContent =
+            result.documents.length;
+
+        const pdfSelect = document.getElementById("pdfSelect");
+
+        pdfSelect.innerHTML =
+             '<option value="">🌐 Search All Documents</option>';
+
+        result.documents.forEach(filename => {
+            const option = document.createElement("option");
+            option.value = filename;
+            option.textContent = filename;
+            pdfSelect.appendChild(option);
+        });
+
+        if (!result.documents.length) {
+            list.textContent = "No documents found.";
+            return;
+        }
+
+        result.documents.forEach(filename => {
+
+            const item = document.createElement("div");
+            item.className = "document";
+
+            const name = document.createElement("span");
+            name.className = "document-name";
+            name.textContent = "📄 " + filename;
+
+            // View button
+            const viewButton = document.createElement("button");
+            viewButton.textContent = "View";
+            viewButton.onclick = () => {
+                window.open(
+                    `${API}/documents/${encodeURIComponent(filename)}/view`,
+                    "_blank"
+                );
+            };
+            // Download button
+            const downloadButton = document.createElement("button");
+            downloadButton.textContent = "Download";
+            downloadButton.onclick = () => {
+                window.open(
+                   `${API}/documents/${encodeURIComponent(filename)}/download`,
+                       "_blank"
+                );
+            };
+            // Details button
+            const detailsButton = document.createElement("button");
+            detailsButton.textContent = "Details";
+
+            detailsButton.onclick = async () => {
+              try {
+                const response = await fetch(
+                  `${API}/documents/${encodeURIComponent(filename)}/details`
+                 );
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                  throw new Error(result.detail || "Could not load details");
+                }
+
+                const details = result.details;
+
+                document.getElementById("detailFilename").textContent =
+                 details.filename;
+
+                document.getElementById("detailSize").textContent =
+                 (details.file_size / 1024).toFixed(2) + " MB";
+
+                document.getElementById("detailPages").textContent =
+                 details.pages;
+
+                document.getElementById("detailDate").textContent =
+                 new Date(details.uploaded_at * 1000).toLocaleString();
+
+                document.getElementById("detailsModal").style.display = "flex";
+                } catch (error) {
+                  alert("Error: " + error.message);
+                }
+            };
+            // Summarize button
+            const summarizeButton = document.createElement("button");
+            summarizeButton.textContent = "Summarize";
+
+            summarizeButton.onclick = () =>  summarizePDF(filename); 
+            // Delete button
+            const button = document.createElement("button");
+            button.className = "delete-btn";
+            button.textContent = "Delete";
+            button.onclick = () => deletePDF(filename);
+
+            item.appendChild(name);
+            item.appendChild(viewButton);
+            item.appendChild(downloadButton);
+            item.appendChild(detailsButton);
+            item.appendChild(summarizeButton),
+            item.appendChild(button);
+
+            list.appendChild(item);
+        });
+        currentPage =1;
+        displayDocuments();
+
+    } catch (error) {
+        list.textContent = "Error: " + error.message;
+    }
+}
+let currentSummaryFilename = null;
+let currentSummaryText = "";
+
+async function summarizePDF(filename) {
+    currentSummaryFilename = filename;
+
+    const summaryModal = document.getElementById("summaryModal");
+    const summaryContent = document.getElementById("summaryContent");
+    const generateButton = document.getElementById("generateSummaryButton");
+
+    summaryContent.textContent =
+        "Choose a summary type and click Generate Summary.";
+    currentSummaryText = "";
+
+    document.getElementById("exportSummaryButton").disabled = true;    
+
+    generateButton.disabled = false;
+    generateButton.textContent = "Generate Summary";
+
+    summaryModal.style.display = "flex";
+}
+
+async function generateSelectedSummary() {
+    const summaryContent = document.getElementById("summaryContent");
+    const summaryType = document.getElementById("summaryType").value;
+    const generateButton = document.getElementById("generateSummaryButton");
+
+    if (!currentSummaryFilename) {
+        summaryContent.textContent = "Please select a PDF first.";
+        return;
+    }
+
+    try {
+        generateButton.disabled = true;
+        generateButton.textContent = "Generating...";
+
+        summaryContent.textContent =
+            `Generating your ${summaryType} summary. Please wait...`;
+
+        const response = await fetch(
+            `${API}/summarize/${encodeURIComponent(currentSummaryFilename)}?summary_type=${summaryType}`
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.detail || "Failed to summarize PDF.");
+        }
+
+       currentSummaryText = result.summary;
+
+       summaryContent.innerHTML = formatAnswer(currentSummaryText);
+
+       document.getElementById("exportSummaryButton").disabled = false;
+    } catch (error) {
+        console.error("Summarization error:", error);
+        summaryContent.textContent = "Error: " + error.message;
+
+    } finally {
+        generateButton.disabled = false;
+        generateButton.textContent = "Generate Summary";
+    }
+}
+
+function closeSummaryModal() {
+    document.getElementById("summaryModal").style.display = "none";
+}
+function exportSummaryPDF() {
+    if (!currentSummaryText) {
+        alert("Please generate a summary first.");
+        return;
+    }
+
+    const summaryType = document.getElementById("summaryType").value;
+
+    const printWindow = window.open("", "_blank");
+
+    if (!printWindow) {
+        alert("Please allow pop-ups to download your summary.");
+        return;
+    }
+
+    const formattedSummary = formatAnswer(currentSummaryText);
+
+    printWindow.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <title>DocuMind PDF Summary</title>
+
+            <style>
+                body {
+                    font-family: Arial, sans-serif;
+                    padding: 35px;
+                    color: #1e293b;
+                    line-height: 1.7;
+                }
+
+                h1 {
+                    color: #0f172a;
+                    border-bottom: 2px solid #cbd5e1;
+                    padding-bottom: 12px;
+                }
+
+                h2 {
+                    color: #1e293b;
+                    margin-top: 25px;
+                }
+
+                h3 {
+                    color: #334155;
+                }
+
+                p, li {
+                    font-size: 14px;
+                }
+
+                ul, ol {
+                    padding-left: 25px;
+                }
+
+                li {
+                    margin-bottom: 7px;
+                }
+
+                strong {
+                    color: #0f172a;
+                }
+
+                @media print {
+                    body {
+                        padding: 15px;
+                    }
+                }
+            </style>
+        </head>
+
+        <body>
+            <h1>DocuMind PDF Summary</h1>
+
+            <p><strong>Document:</strong> ${currentSummaryFilename}</p>
+            <p><strong>Summary Type:</strong> ${summaryType}</p>
+
+            <hr>
+
+            ${formattedSummary}
+
+        </body>
+        </html>
+    `);
+
+    printWindow.document.close();
+
+    printWindow.onload = function() {
+        printWindow.print();
+    };
+}
+function displayDocuments() {
+
+    const documents = Array.from(
+        document.querySelectorAll("#documentList .document")
+    );
+
+    const searchValue = document
+        .getElementById("documentSearch")
+        .value.trim()
+        .toLowerCase();
+
+    const filteredDocuments = documents.filter(item =>
+        item.querySelector(".document-name")
+            .textContent.toLowerCase()
+            .includes(searchValue)
+    );
+
+    const totalPages = Math.max(
+        1,
+        Math.ceil(filteredDocuments.length / documentsPerPage)
+    );
+
+    currentPage = Math.min(currentPage, totalPages);
+
+    documents.forEach(item => {
+        item.style.display = "none";
+    });
+
+    const start = (currentPage - 1) * documentsPerPage;
+    const end = start + documentsPerPage;
+
+    filteredDocuments.slice(start, end).forEach(item => {
+        item.style.display = "flex";
+    });
+
+    document.getElementById("pageInfo").textContent =
+        filteredDocuments.length === 0
+            ? "No matching documents"
+            : `Page ${currentPage} of ${totalPages}`;
+
+    document.getElementById("prevBtn").disabled =
+        currentPage === 1;
+
+    document.getElementById("nextBtn").disabled =
+        currentPage === totalPages;
+}
+
+function filterDocuments() {
+    currentPage = 1;
+    displayDocuments();
+}
+
+function previousPage() {
+    if (currentPage > 1) {
+        currentPage--;
+        displayDocuments();
+    }
+}
+
+function nextPage() {
+    currentPage++;
+    displayDocuments();
+}
+async function sortDocuments() {
+
+    const sortType = document.getElementById("documentSort").value;
+    const list = document.getElementById("documentList");
+
+    const documents = Array.from(
+        list.querySelectorAll(".document")
+    );
+
+    if (sortType === "az") {
+        documents.sort((a, b) =>
+            a.querySelector(".document-name").textContent
+                .localeCompare(b.querySelector(".document-name").textContent)
+        );
+    }
+
+    else if (sortType === "za") {
+        documents.sort((a, b) =>
+            b.querySelector(".document-name").textContent
+                .localeCompare(a.querySelector(".document-name").textContent)
+        );
+    }
+
+    else {
+        try {
+            const response = await fetch(`${API}/recent-documents`);
+            const result = await response.json();
+
+            const dates = {};
+
+            result.documents.forEach(doc => {
+                dates[doc.filename] = doc.uploaded_at || 0;
+            });
+
+            documents.sort((a, b) => {
+                const nameA = a.querySelector(".document-name")
+                    .textContent.replace("📄 ", "");
+
+                const nameB = b.querySelector(".document-name")
+                    .textContent.replace("📄 ", "");
+
+                return sortType === "newest"
+                    ? (dates[nameB] || 0) - (dates[nameA] || 0)
+                    : (dates[nameA] || 0) - (dates[nameB] || 0);
+            });
+
+        } catch (error) {
+            console.error("Sorting error:", error);
+            return;
+        }
+    }
+
+    documents.forEach(doc => list.appendChild(doc));
+}
+async function loadRecentDocuments() {
+
+    const container = document.getElementById("recentDocuments");
+
+    try {
+        const response = await fetch(`${API}/recent-documents`);
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error("Could not load recent documents");
+        }
+
+        container.innerHTML = "";
+
+        if (result.documents.length === 0) {
+            container.textContent = "No recent documents found.";
+            return;
+        }
+
+        result.documents.forEach(doc => {
+
+            const item = document.createElement("div");
+            item.className = "document recent-document";
+
+            const name = document.createElement("span");
+            name.className = "recent-document-name";
+
+            const date = doc.uploaded_at
+                ? new Date(doc.uploaded_at * 1000).toLocaleDateString()
+                : "Date unavailable";
+
+            name.innerHTML = "";
+
+            const icon = document.createElement("span");
+            icon.className = "recent-pdf-icon";
+            icon.textContent = "📄";
+
+            const filename = document.createElement("span");
+            filename.className = "recent-filename";
+            filename.textContent = doc.filename;
+
+            const uploadDate = document.createElement("span");
+            uploadDate.className = "recent-upload-date";
+            uploadDate.textContent = date;
+
+            name.appendChild(icon);
+            name.appendChild(filename);
+
+            item.appendChild(name);
+            item.appendChild(uploadDate);
+
+            container.appendChild(item);
+        });
+
+    } catch (error) {
+        container.textContent = "Error: " + error.message;
+    }
+}
+
+function deletePDF(filename) {
+    selectedFilename = filename;
+
+    document.getElementById("deleteMessage").textContent =
+        `Are you sure you want to permanently delete "${filename}"?`;
+
+    document.getElementById("deleteModal").style.display = "flex";
+}
+
+function closeDeleteModal() {
+    document.getElementById("deleteModal").style.display = "none";
+}
+function closeDetailsModal() {
+    document.getElementById("detailsModal").style.display = "none";
+}
+
+async function confirmDelete() {
+
+    const filename = selectedFilename;
+
+    closeDeleteModal();
+
+    try {
+        const response = await fetch(
+            `${API}/documents/${encodeURIComponent(filename)}`,
+            { method: "DELETE" }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.detail || "Delete failed");
+        }
+
+        alert("Document deleted successfully!");
+        loadDocuments();
+
+    } catch (error) {
+        alert("Error: " + error.message);
+    }
+}
+function formatAnswer(text) {
+    const escapeHTML = (str) =>
+        str.replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[char]);
+
+    const lines = escapeHTML(text).split("\n");
+    let html = [];
+    let inList = false;
+
+    for (const line of lines) {
+        const trimmed = line.trim();
+
+        if (/^[-*]\s+/.test(trimmed)) {
+            if (!inList) {
+                html.push("<ul>");
+                inList = true;
+            }
+            html.push("<li>" + trimmed.replace(/^[-*]\s+/, "") + "</li>");
+        } else {
+            if (inList) {
+                html.push("</ul>");
+                inList = false;
+            }
+
+            if (/^###\s+/.test(trimmed)) {
+                html.push("<h4>" + trimmed.replace(/^###\s+/, "") + "</h4>");
+            } else if (/^##\s+/.test(trimmed)) {
+                html.push("<h3>" + trimmed.replace(/^##\s+/, "") + "</h3>");
+            } else if (/^#\s+/.test(trimmed)) {
+                html.push("<h2>" + trimmed.replace(/^#\s+/, "") + "</h2>");
+            } else if (trimmed) {
+                html.push("<p>" + trimmed + "</p>");
+            }
+        }
+    }
+
+    if (inList) html.push("</ul>");
+
+    return html.join("")
+        .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+        .replace(/\*(.*?)\*/g, "<em>$1</em>");
+}
+let chatHistory = [];
+async function loadConversations() {
+    const historyList = document.getElementById("chatHistoryList");
+
+    try {
+        const response = await fetch(`${API}/conversations`);
+        const result = await response.json();
+
+        if (!response.ok || result.status !== "success") {
+            throw new Error("Could not load conversations.");
+        }
+
+        historyList.innerHTML = "";
+
+        const conversations = result.conversations || [];
+
+        if (conversations.length === 0) {
+            historyList.innerHTML =
+                '<p class="empty-history">No saved conversations yet.</p>';
+            return;
+        }
+
+        conversations.forEach(conversation => {
+            const item = document.createElement("div");
+            item.className = "chat-history-item";
+
+            if (conversation.id === currentConversationId) {
+                item.classList.add("active");
+            }
+
+            const title = document.createElement("span");
+            title.className = "chat-history-title";
+            title.textContent = conversation.title;
+
+            // Delete button
+            const deleteButton = document.createElement("button");
+            deleteButton.className = "delete-chat-btn";
+            deleteButton.textContent = "🗑️";
+            deleteButton.title = "Delete conversation";
+
+            deleteButton.onclick = async (event) => {
+                event.stopPropagation();
+
+                const confirmDelete = confirm(
+                    "Are you sure you want to delete this conversation?"
+                );
+
+                if (!confirmDelete) return;
+
+                try {
+                    const deleteResponse = await fetch(
+                        `${API}/conversations/${conversation.id}`,
+                        { method: "DELETE" }
+                    );
+
+                    const deleteResult = await deleteResponse.json();
+
+                    if (!deleteResponse.ok || deleteResult.status !== "success") {
+                        throw new Error("Could not delete conversation.");
+                    }
+
+                    // Clear chat if the deleted conversation is active
+                    if (currentConversationId === conversation.id) {
+                        currentConversationId = null;
+                        chatHistory = [];
+
+                        document.getElementById("chatMessages").innerHTML = `
+                            <div class="bot-message">
+                                Hello! I'm DocuMind. Ask me anything about your documents.
+                            </div>
+                        `;
+                    }
+
+                    loadConversations();
+
+                } catch (error) {
+                    alert(error.message);
+                }
+            };
+
+            item.appendChild(title);
+            item.appendChild(deleteButton);
+
+            item.onclick = () => {
+                openConversation(conversation.id);
+            };
+
+            historyList.appendChild(item);
+        });
+
+    } catch (error) {
+        console.error("Chat history error:", error);
+        historyList.innerHTML =
+            '<p class="empty-history">Could not load chat history.</p>';
+    }
+}
+async function openConversation(conversationId) {
+    try {
+        const response = await fetch(
+            `${API}/conversations/${conversationId}`
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || result.status !== "success") {
+            throw new Error("Could not open conversation.");
+        }
+
+        currentConversationId = conversationId;
+        chatHistory = [];
+        showSection("assistant", document.querySelector('.nav-item[onclick*="assistant"]'));
+
+        const chatMessages = document.getElementById("chatMessages");
+        chatMessages.innerHTML = "";
+
+        result.messages.forEach(message => {
+            chatHistory.push({
+                role: message.role,
+                content: message.content
+            });
+
+            const messageElement = document.createElement("div");
+
+            messageElement.className =
+                message.role === "user"
+                    ? "user-message"
+                    : "bot-message";
+
+            if (message.role === "assistant") {
+                messageElement.innerHTML = formatAnswer(message.content);
+            } else {
+                messageElement.textContent = message.content;
+            }
+
+            chatMessages.appendChild(messageElement);
+        });
+
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+
+        loadConversations();
+
+    } catch (error) {
+        alert("Error opening conversation: " + error.message);
+    }
+}
+
+async function askQuestion() {
+
+    const questionInput = document.getElementById("question");
+    const question = questionInput.value.trim();
+    const chatMessages = document.getElementById("chatMessages");
+    const selectedSource = document.getElementById("pdfSelect").value;
+
+    if (!question) {
+        alert("Please enter a question.");
+        return;
+    }
+
+    // Display user's message
+    const userMessage = document.createElement("div");
+    userMessage.className = "user-message";
+    userMessage.textContent = question;
+    chatMessages.appendChild(userMessage);
+
+    questionInput.value = "";
+
+    // Display thinking message
+    const thinkingMessage = document.createElement("div");
+    thinkingMessage.className = "bot-message";
+    thinkingMessage.textContent = "DocuMind is thinking...";
+    chatMessages.appendChild(thinkingMessage);
+
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+
+    try {
+       const askUrl = new URL(`${API}/ask`);
+
+       askUrl.searchParams.set("question", question);
+       askUrl.searchParams.set("selected_source", selectedSource);
+       askUrl.searchParams.set("chat_history", JSON.stringify(chatHistory));
+
+       if (currentConversationId !== null) {
+        askUrl.searchParams.set("conversation_id", currentConversationId);
+       }
+
+       const response = await fetch(askUrl, {
+         method: "POST"
+       });
+        const result = await response.json();
+
+        if (!response.ok || result.status === "error") {
+            throw new Error(result.message || result.detail || "Question failed");
+        }
+        currentConversationId = result.conversation_id;
+        // Save conversation for future follow-up questions
+        chatHistory.push(
+            { role: "user", content: question },
+            { role: "assistant", content: result.answer }
+        );
+
+        // Display AI answer
+        thinkingMessage.innerHTML =
+            formatAnswer(result.answer || "No answer received.");
+
+        // Display PDF sources
+        const sources = result.sources || [];
+
+        if (sources.length > 0) {
+
+            const sourcesContainer = document.createElement("div");
+            sourcesContainer.className = "answer-sources";
+
+            const heading = document.createElement("h4");
+            heading.textContent = "📚 Sources";
+            sourcesContainer.appendChild(heading);
+
+            sources.forEach(source => {
+
+                const sourceLink = document.createElement("a");
+
+                sourceLink.textContent =
+                    `${source.filename} — Page ${source.page}`;
+
+                sourceLink.href =
+                    `${API}/documents/${encodeURIComponent(source.filename)}/view#page=${source.page}`;
+
+                sourceLink.target = "_blank";
+                sourceLink.rel = "noopener noreferrer";
+                sourceLink.className = "source-link";
+
+                sourcesContainer.appendChild(sourceLink);
+            });
+
+            thinkingMessage.appendChild(sourcesContainer);
+            // Display suggested follow-up questions
+            const followUps = result.follow_up_questions || [];
+
+            if (followUps.length > 0) {
+              const followUpContainer = document.createElement("div");
+              followUpContainer.className = "follow-up-questions";
+
+              const heading = document.createElement("h4");
+              heading.textContent = "💡 You can also ask:";
+              followUpContainer.appendChild(heading);
+
+              followUps.forEach(question => {
+                const button = document.createElement("button");
+                button.textContent = question;
+                button.className = "follow-up-button";
+
+                button.onclick = () => {
+             document.getElementById("question").value = question;
+                askQuestion();
+                };
+
+                followUpContainer.appendChild(button);
+             });
+
+    thinkingMessage.appendChild(followUpContainer);
+}
+        }
+
+    } catch (error) {
+        thinkingMessage.className = "bot-message";
+        thinkingMessage.textContent = "Error: " + error.message;
+    }
+
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+function clearChat() {
+    const chatMessages = document.getElementById("chatMessages");
+
+    // Clear conversation memory
+    chatHistory = [];
+    currentConversationId = null;
+
+    chatMessages.innerHTML = `
+        <div class="bot-message">
+            Hello! I'm DocuMind. Ask me anything about your documents.
+        </div>
+    `;
+}
+document.getElementById("pdfFile").addEventListener("change", function () {
+    const fileNameDisplay = document.getElementById("selectedFileName");
+
+    if (this.files.length === 0) {
+        fileNameDisplay.textContent = "No files selected";
+    } else {
+        fileNameDisplay.textContent = Array.from(this.files)
+            .map((file, index) => `${index + 1}. ${file.name}`)
+            .join("\n");
+    }
+});
+loadDocuments();
+loadRecentDocuments();
+loadConversations();
+
+</script>
+<div id="deleteModal" class="delete-modal">
+    <div class="delete-modal-content">
+        <h3>Confirm Deletion</h3>
+        <p id="deleteMessage"></p>
+
+        <button onclick="confirmDelete()">Delete</button>
+        <button onclick="closeDeleteModal()">Cancel</button>
+    </div>
+</div>
+<div id="detailsModal" class="delete-modal">
+    <div class="delete-modal-content details-card">
+
+        <div class="pdf-icon">📄</div>
+
+        <h3>Document Details</h3>
+
+        <p id="detailFilename" class="detail-filename"></p>
+
+        <div class="detail-info">
+            <div class="detail-item">
+                <span>File Size</span>
+                <strong id="detailSize"></strong>
+            </div>
+
+            <div class="detail-item">
+                <span>Total Pages</span>
+                <strong id="detailPages"></strong>
+            </div>
+
+            <div class="detail-item">
+                <span>Uploaded On</span>
+                <strong id="detailDate"></strong>
+            </div>
+        </div>
+
+        <button onclick="closeDetailsModal()">Close</button>
+
+    </div>
+</div>
+<!-- PDF Summary Modal -->
+<!-- PDF Summary Modal -->
+<div id="summaryModal" class="modal">
+    <div class="modal-content">
+
+        <span class="close" onclick="closeSummaryModal()">&times;</span>
+
+        <h2>📄 PDF Summary</h2>
+
+        <div class="summary-options">
+            <label for="summaryType">Choose Summary Type:</label>
+
+            <select id="summaryType">
+                <option value="short">Short Summary</option>
+                <option value="detailed">Detailed Summary</option>
+            </select>
+
+            <button id="generateSummaryButton" onclick="generateSelectedSummary()">
+                Generate Summary
+            </button>
+            <button
+             id="exportSummaryButton"
+              onclick="exportSummaryPDF()"
+             disabled>
+             📥 Download PDF
+            </button>
+        </div>
+
+        <div id="summaryContent">
+            Choose a summary type and click Generate Summary.
+        </div>
+
+    </div>
+</div>
+</body>
+</html>
