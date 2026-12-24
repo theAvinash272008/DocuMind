@@ -24,3 +24,4 @@ uploaded_pdfs/
 # Local database files
 *.db
 *.sqlite3
+backend/rag_backup.py

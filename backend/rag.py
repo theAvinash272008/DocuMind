@@ -11,7 +11,6 @@ import fitz
 import pytesseract
 from PIL import Image, ImageEnhance, ImageFilter, ImageOps
 from dotenv import load_dotenv
-from sentence_transformers import SentenceTransformer
 from google import genai
 
 
@@ -32,14 +31,12 @@ pytesseract.pytesseract.tesseract_cmd = os.getenv(
 # INITIALIZE MODELS AND DATABASE
 # -----------------------------
 
-embedding_model = SentenceTransformer("all-MiniLM-L6-v2")
-
 chroma_client = chromadb.PersistentClient(
     path=str(BASE_DIR / "chroma_db")
 )
 
 collection = chroma_client.get_or_create_collection(
-    name="documind_documents"
+    name="documind_documents_gemini"
 )
 
 api_key = os.getenv("GEMINI_API_KEY")
@@ -48,6 +45,17 @@ if not api_key:
     raise ValueError("GEMINI_API_KEY not found in .env file")
 
 gemini_client = genai.Client(api_key=api_key)
+def generate_embeddings(texts, task_type):
+    response = gemini_client.models.embed_content(
+        model="gemini-embedding-001",
+        contents=texts,
+        config={
+            "task_type": task_type,
+            "output_dimensionality": 768
+        }
+    )
+
+    return [embedding.values for embedding in response.embeddings]
 
 
 # -----------------------------
@@ -443,10 +451,10 @@ def add_pdf(pdf_path, source_name=None):
         if not all_chunks:
             return
 
-        embeddings = embedding_model.encode(
+        embeddings = generate_embeddings(
             all_chunks,
-            convert_to_numpy=True
-        ).tolist()
+            task_type="RETRIEVAL_DOCUMENT"
+        )
 
         collection.upsert(
             ids=all_ids,
@@ -628,10 +636,10 @@ Return them as a valid JSON array of strings.
     else:
 
         # NORMAL QUESTION: Generate embedding and retrieve PDF chunks
-        query_embedding = embedding_model.encode(
-            question,
-            convert_to_numpy=True
-        ).tolist()
+        query_embedding = generate_embeddings(
+            [question],
+            task_type="RETRIEVAL_QUERY"
+        )[0] 
 
         print(
             "Embedding time:",
