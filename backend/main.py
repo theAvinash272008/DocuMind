@@ -38,7 +38,8 @@ client = genai.Client(
 import pytesseract
 from PIL import Image
 
-pytesseract.pytesseract.tesseract_cmd = (
+pytesseract.pytesseract.tesseract_cmd = os.getenv(
+    "TESSERACT_CMD",
     r"C:\Program Files\Tesseract-OCR\tesseract.exe"
 )
 from fastapi import FastAPI,UploadFile,File
