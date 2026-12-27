@@ -1,27 +1,23 @@
-
-# Environment variables and secret keys
+# Secrets and local configuration
 .env
 .env.*
 !.env.example
 
-# Python virtual environment
+# Python environments and generated files
 venv/
 .venv/
-
-# Python cache files
 __pycache__/
-*.pyc
+*.py[cod]
 
-# VS Code settings
+# Local document content and indexes
+uploaded_pdfs/
+chroma_db/
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+
+# Editor and operating system files
 .vscode/
-
-# System files
 .DS_Store
 Thumbs.db
-# Local database and uploaded documents
-chroma_db/
-uploaded_pdfs/
-# Local database files
-*.db
-*.sqlite3
-backend/rag_backup.py
